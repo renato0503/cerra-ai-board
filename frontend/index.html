@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cerra.AI Board — Inteligência Offline para Conselhos</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="board.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="32" height="32" rx="9" stroke="#e4ce96" stroke-width="1.8" fill="#102f28"/>
+        <path d="M18 7L27 12.5V23.5L18 29L9 23.5V12.5L18 7Z" stroke="#e4ce96" stroke-width="1.6"/>
+        <circle cx="18" cy="18" r="3.4" fill="#e4ce96"/>
+        <path d="M18 7V14.6M27 12.5L21 16.2M27 23.5L21 19.8M18 29V21.4M9 23.5L15 19.8M9 12.5L15 16.2" stroke="#e4ce96" stroke-width="1.2" opacity=".55"/>
+      </svg>
+      <div class="brand-text">
+        <strong>Cerra.AI <em>Board</em></strong>
+        <span class="brand-sub">Governança 5P™ · Operação Local</span>
+      </div>
+    </div>
+
+    <nav class="topbar-actions" aria-label="Ferramentas do conselho">
+      <button id="library" class="btn-ghost" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Personas</span>
+      </button>
+      <button id="reports" class="btn-ghost" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2v6h6M8 13h8M8 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Gerar documento</span>
+      </button>
+      <div class="health-pill">
+        <span class="pulse-dot" id="healthDot" aria-hidden="true"></span>
+        <span id="health" role="status">Verificando…</span>
+        <button id="recheck" class="btn-icon-light" type="button" title="Verificar Ollama local" aria-label="Verificar Ollama">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- Coluna 1: Cofre e Documentos -->
+    <aside class="panel panel-left">
+      <div class="section-head">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <h2>Cofre do conselho</h2>
+      </div>
+
+      <select id="vault" aria-label="Cofre" class="vault-select"></select>
+
+      <form id="register" class="card-soft">
+        <label class="field-label" for="path">Pasta local da empresa</label>
+        <input id="path" required placeholder="D:\Conselhos\Empresa">
+        <div class="btn-row">
+          <button type="button" id="folder" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span>Escolher pasta</span>
+          </button>
+          <button type="submit" class="btn-primary">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Vincular pasta</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="bar docs-bar">
+        <div class="section-head compact">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <h2>Documentos</h2>
+        </div>
+        <div class="btn-row compact">
+          <button id="sync" class="btn-secondary btn-sm" type="button" title="Sincronizar pasta">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Atualizar</span>
+          </button>
+          <button type="button" id="cancelSync" class="btn-danger btn-sm" hidden>Cancelar</button>
+          <button type="button" id="retrySync" class="btn-warn btn-sm" hidden>Retentar falhas</button>
+        </div>
+      </div>
+
+      <div id="syncProgressTrack" class="progress-track" hidden>
+        <div id="syncProgressFill" class="progress-fill"></div>
+      </div>
+
+      <section id="tree" class="doc-tree" aria-label="Árvore de documentos"></section>
+    </aside>
+
+    <!-- Coluna 2: Conversa e Análise -->
+    <article class="panel-center">
+      <div class="center-header">
+        <div class="bar">
+          <h1>Consulta ao conselho</h1>
+          <div class="model-picker">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <select id="model" aria-label="Modelo local"></select>
+          </div>
+        </div>
+
+        <div class="bar chat-toolbar">
+          <div class="chat-select-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <select id="chatList" aria-label="Conversas do cofre"></select>
+          </div>
+          <div class="btn-row compact">
+            <button type="button" id="newChat" class="btn-secondary btn-sm">+ Nova</button>
+            <button type="button" id="renameChat" class="btn-secondary btn-sm" disabled>Renomear</button>
+            <button type="button" id="deleteChat" class="btn-danger-ghost btn-sm" disabled>Excluir</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <form id="chat" class="composer">
+        <label class="field-label" for="question">Pergunta sobre os documentos selecionados</label>
+        <textarea id="question" required rows="3" placeholder="Ex.: @Financeiro @Auditor avaliem a DRE e os riscos do CAPEX…"></textarea>
+        <div class="composer-footer">
+          <details class="auditor-opts">
+            <summary>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span>Critérios do auditor</span>
+            </summary>
+            <div class="auditor-grid">
+              <label>Tolerância (%)<input id="tolerance" type="number" min="0" max="100" step=".1" value=".5"></label>
+              <label>Materialidade (%)<input id="materiality" type="number" min="0" max="100" step=".1" value="1"></label>
+            </div>
+          </details>
+          <div class="btn-row">
+            <button type="button" id="cancelChat" class="btn-danger" hidden>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+              <span>Cancelar resposta</span>
+            </button>
+            <button type="submit" class="btn-primary">
+              <span>Enviar pergunta</span>
+              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </article>
+
+    <!-- Coluna 3: Ações Rápidas e Fonte Citada -->
+    <aside class="panel panel-right">
+      <div class="section-head">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <h2>Ações rápidas (5P™)</h2>
+      </div>
+      <div id="actions" class="quick-actions"></div>
+
+      <div class="section-head spaced">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+        <h2>Fonte citada</h2>
+      </div>
+      <div class="source-card">
+        <strong id="sourceTitle" class="source-title"></strong>
+        <pre id="excerpt" class="source-excerpt">Selecione uma citação na resposta para conferir o trecho original.</pre>
+        <div class="btn-row">
+          <button id="previewPage" class="btn-secondary btn-sm" type="button" hidden>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Visualizar página</span>
+          </button>
+          <button id="original" class="btn-secondary btn-sm" type="button" hidden>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Abrir original</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal 1: Biblioteca / Editor de Personas -->
+  <dialog id="editor" class="modal modal-lg">
+    <div class="modal-head">
+      <div class="section-head compact">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/></svg>
+        <h2>Biblioteca de personas</h2>
+      </div>
+      <button class="close btn-icon" type="button" aria-label="Fechar">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body modal-grid">
+      <div class="modal-col">
+        <div class="bar">
+          <select id="person" aria-label="Selecionar persona"></select>
+          <button id="newPerson" class="btn-secondary btn-sm" type="button">+ Nova persona</button>
+        </div>
+        <label class="field-label">Nome<input id="pname"></label>
+        <label class="field-label">Apelidos de menção `@` (separados por espaço)<input id="aliases"></label>
+        <label class="field-label">Descrição<textarea id="description" rows="2"></textarea></label>
+        <label class="field-label">Instruções (viés e critérios técnicos)<textarea id="instructions" rows="5"></textarea></label>
+        <label class="field-label">Sugestões para iniciar conversa (uma por linha)<textarea id="starters" rows="3"></textarea></label>
+        <div class="toggles">
+          <label class="check-row"><input id="refsOnly" type="checkbox"><span>Citar somente com base nas referências da persona</span></label>
+          <label class="check-row muted"><input type="checkbox" disabled><span>Acesso à Web pela IA (sempre desligado)</span></label>
+        </div>
+        <div class="btn-row">
+          <button id="savePerson" class="btn-primary" type="button">Salvar persona</button>
+          <button id="deletePerson" class="btn-danger-ghost" type="button">Excluir persona</button>
+        </div>
+      </div>
+
+      <div class="modal-col card-soft">
+        <h3>Base de conhecimento da persona</h3>
+        <div id="references" class="ref-list"></div>
+        <label class="field-label">Link público HTTPS (ex.: Planalto / CVM)<input id="url" placeholder="https://www.planalto.gov.br/..."></label>
+        <div class="btn-row">
+          <button id="capture" class="btn-secondary btn-sm" type="button">Baixar conteúdo</button>
+          <button id="updateLinks" class="btn-secondary btn-sm" type="button">Atualizar links</button>
+        </div>
+        <label class="field-label spaced-sm">Importar referência ou página salva<input id="refFile" type="file"></label>
+        <label class="check-row"><input type="checkbox" id="strict"><span>Modo Estrito (desliga captura de links)</span></label>
+        <details class="log-box">
+          <summary>Registro de acessos à internet</summary>
+          <pre id="networkLog"></pre>
+        </details>
+      </div>
+    </div>
+    <output class="modal-output"></output>
+  </dialog>
+
+  <!-- Modal 2: Gerador e Gestão de Documentos -->
+  <dialog id="report" class="modal modal-lg">
+    <div class="modal-head">
+      <div class="section-head compact">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 2v6h6M8 13h8M8 17h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <h2>Documento do conselho</h2>
+      </div>
+      <button class="close btn-icon" type="button" aria-label="Fechar">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="bar">
+        <select id="template" aria-label="Template"></select>
+        <button id="preview" class="btn-primary" type="button">Gerar prévia</button>
+      </div>
+      <div id="draft" class="draft-area"></div>
+      <div class="bar export-bar">
+        <select id="format" aria-label="Formato de saída"></select>
+        <button id="export" class="btn-primary" type="button" disabled>Exportar entregável</button>
+      </div>
+      <output class="modal-output"></output>
+
+      <div class="saved-outputs-box">
+        <h3>Entregáveis salvos no cofre</h3>
+        <div id="savedOutputs" class="outputs-list"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal 3: Prévia Lado a Lado da Página Original -->
+  <dialog id="sourcePreview" class="modal page-preview">
+    <div class="modal-head">
+      <h2 id="previewTitle">Página original</h2>
+      <button class="close btn-icon" type="button" aria-label="Fechar">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p id="previewStatus" class="preview-status" role="status"></p>
+    <div class="preview-content">
+      <div class="preview-img-frame"><img id="previewImage" alt="Página do documento original"></div>
+      <pre id="previewExcerpt"></pre>
+    </div>
+  </dialog>
+
+  <footer class="statusbar">
+    <div class="status-left">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span role="status" id="status">Pronto · operação local em 127.0.0.1</span>
+    </div>
+    <div class="status-right">
+      <a href="/licenses" target="_blank" rel="noopener">Licenças de terceiros</a>
+    </div>
+  </footer>
+</body>
+</html>
