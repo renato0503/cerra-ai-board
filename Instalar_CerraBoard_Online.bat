@@ -70,7 +70,8 @@ if exist "%SCRIPT_DIR%CerraBoard\desktop_app.py" (
     set "EXT_TMP=%TEMP%\cerra_board_extract"
     if exist "!EXT_TMP!" rmdir /s /q "!EXT_TMP!"
     powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-      "Invoke-WebRequest -Uri 'https://github.com/%GITHUB_REPO%/archive/refs/heads/%GITHUB_BRANCH%.zip' -OutFile '!ZIP_TMP!'; " ^
+      "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; " ^
+      "Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/%GITHUB_REPO%/archive/refs/heads/%GITHUB_BRANCH%.zip' -OutFile '!ZIP_TMP!'; " ^
       "Expand-Archive -Path '!ZIP_TMP!' -DestinationPath '!EXT_TMP!' -Force"
     if !errorlevel! NEQ 0 (
         echo [ERRO] Falha ao baixar de github.com/%GITHUB_REPO%.
